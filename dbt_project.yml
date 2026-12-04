@@ -56,3 +56,13 @@ models:
         # Applies to all files under models/mart/
             mart:
                 +materialized: table
+        # H&M Customer Intelligence models
+        hm_customer_intelligence:
+            staging:
+                +materialized: view
+            prep:
+                +materialized: table
+            intermediate:
+                +materialized: view
+            marts:
+                +materialized: table

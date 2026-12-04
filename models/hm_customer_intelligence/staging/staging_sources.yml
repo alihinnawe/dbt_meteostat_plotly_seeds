@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: hm_customer_data
+    schema: s_alihinnawe
+    tables:
+      - name: hm_articles_raw
+      - name: hm_customers_raw
+      - name: hm_transactions_raw
