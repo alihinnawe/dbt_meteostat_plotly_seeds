@@ -49,10 +49,10 @@ models:
     # H&M Customer Intelligence models
     hm_customer_intelligence:
       staging:
-        +materialized: view
+        +materialized: table
       prep:
         +materialized: table
       intermediate:
-        +materialized: view
+        +materialized: table
       marts:
         +materialized: table
