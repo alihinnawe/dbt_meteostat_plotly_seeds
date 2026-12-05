@@ -1,4 +1,3 @@
-
 # Name your project! Project names should contain only lowercase characters
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
@@ -10,8 +9,7 @@ config-version: 2
 profile: 'default'
 
 # These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
+# The model-paths setting points dbt to the models directory.
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -19,50 +17,42 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
-target-path: "target"  # directory which will store compiled SQL files
-clean-targets:         # directories to be removed by `dbt clean`
+target-path: "target"
+clean-targets:
   - "target"
   - "dbt_packages"
-
-
 
 # Configuring models
 # Full documentation: https://docs.getdbt.com/docs/configuring-models
 
-# In dbt, the default materialization for a model is a view. This means, when you run 
-# dbt run or dbt build, all of your models will be built as a view in your data platform. 
-# The configuration below will override this setting for models in the example folder to 
-# instead be materialized as tables. Any models you add to the root of the models folder will 
-# continue to be built as views. These settings can be overridden in the individual model files
-# using the `{{ config(...) }}` macro.
 models:
-    my_new_project:
-    # Applies to all files under models/staging/
-        staging:
-            +materialized: table
-        # Applies to all files under models/prep/
-        prep:
-            +materialized: table
-        # Applies to all files under models/mart/
-        mart:
-            +materialized: table
-        # Applies to all files under models/northwind/
-        northwind:
-            staging:
-                +materialized: table
-        # Applies to all files under models/prep/
-            prep:
-                +materialized: table
-        # Applies to all files under models/mart/
-            mart:
-                +materialized: table
-        # H&M Customer Intelligence models
-        hm_customer_intelligence:
-            staging:
-                +materialized: view
-            prep:
-                +materialized: table
-            intermediate:
-                +materialized: view
-            marts:
-                +materialized: table
+  my_new_project:
+
+    # Original M5 models
+    staging:
+      +materialized: table
+
+    prep:
+      +materialized: table
+
+    mart:
+      +materialized: table
+
+    northwind:
+      staging:
+        +materialized: table
+      prep:
+        +materialized: table
+      mart:
+        +materialized: table
+
+    # H&M Customer Intelligence models
+    hm_customer_intelligence:
+      staging:
+        +materialized: table
+      prep:
+        +materialized: table
+      intermediate:
+        +materialized: table
+      marts:
+        +materialized: table
