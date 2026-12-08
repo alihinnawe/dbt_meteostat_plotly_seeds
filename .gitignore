@@ -6,3 +6,4 @@ logs/
 # Local data files
 *.csv
 *.xlsx
+*.DS_Store
