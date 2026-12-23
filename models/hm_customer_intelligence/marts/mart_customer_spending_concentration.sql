@@ -49,15 +49,17 @@ SELECT
     ) AS top_customers_spending,
 
     ROUND(
-        100.0 *
-        SUM(
-            CASE
-                WHEN r.customer_rank <=
-                     CEIL(r.customer_count * t.share_pct)
-                THEN r.total_recorded_spending
-                ELSE 0
-            END
-        ) / NULLIF(MAX(total.total_spending), 0),
+        (
+            100.0 *
+            SUM(
+                CASE
+                    WHEN r.customer_rank <=
+                        CEIL(r.customer_count * t.share_pct)
+                    THEN r.total_recorded_spending
+                    ELSE 0
+                END
+            ) / NULLIF(MAX(total.total_spending), 0)
+        )::numeric,
         2
     ) AS spending_contribution_pct
 
