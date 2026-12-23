@@ -82,4 +82,4 @@ GROUP BY
     t.share_pct
 
 ORDER BY
-    t.share_pct;
+    t.share_pct
