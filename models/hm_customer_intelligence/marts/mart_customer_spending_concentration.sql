@@ -74,4 +74,4 @@ GROUP BY
     t.segment,
     t.share_pct
 
-ORDER BY t.share_pct;
+ORDER BY t.share_pct
