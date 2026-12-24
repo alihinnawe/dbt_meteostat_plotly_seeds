@@ -1,55 +1,54 @@
-"""SQLAlchemy database connection and session management."""
 
-import os
-from pathlib import Path
+"""SQLAlchemy engine and session management."""
+
 from collections.abc import Generator
 
-from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.app.core.config import settings
 
-# Load .env from the project root
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-load_dotenv(PROJECT_ROOT / ".env")
 
-# Validate required environment variables
-REQUIRED_ENV = [
-    "DB_USER",
-    "DB_PASSWORD",
-    "DB_HOST",
-    "DB_PORT",
-    "DB_NAME",
-]
+# --------------------------------------------------
+# Validate database configuration
+# --------------------------------------------------
 
-missing = [key for key in REQUIRED_ENV if not os.getenv(key)]
-
-if missing:
+if not settings.database_configured:
     raise RuntimeError(
-        "Missing database environment variables: "
-        + ", ".join(missing)
+        "Database configuration is incomplete. "
+        "Check the DB_USER, DB_PASSWORD, DB_HOST and DB_NAME "
+        "variables in your root .env file."
     )
 
-# Build PostgreSQL connection URL safely
+
+# --------------------------------------------------
+# Database connection
+# --------------------------------------------------
+
 database_url = URL.create(
     drivername="postgresql+psycopg2",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST"),
-    port=int(os.getenv("DB_PORT")),
-    database=os.getenv("DB_NAME"),
+    username=settings.DB_USER,
+    password=settings.DB_PASSWORD,
+    host=settings.DB_HOST,
+    port=settings.DB_PORT,
+    database=settings.DB_NAME,
 )
 
-# Create SQLAlchemy engine
+
 engine: Engine = create_engine(
     database_url,
     pool_pre_ping=True,
     pool_size=5,
     max_overflow=5,
+    pool_recycle=1800,
 )
 
-# Session factory
+
+# --------------------------------------------------
+# Session management
+# --------------------------------------------------
+
 SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False,
@@ -60,6 +59,7 @@ SessionLocal = sessionmaker(
 
 def get_db() -> Generator[Session, None, None]:
     """Provide a database session and close it after use."""
+
     db = SessionLocal()
 
     try:
@@ -68,9 +68,14 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
+# --------------------------------------------------
+# Connection health check
+# --------------------------------------------------
+
 def check_database_connection() -> bool:
     """Check whether PostgreSQL is reachable."""
-    with engine.connect() as connection:
-        result = connection.execute(text("SELECT 1")).scalar_one()
 
-    return result == 1
+    with engine.connect() as connection:
+        result = connection.execute(text("SELECT 1"))
+
+        return result.scalar_one() == 1

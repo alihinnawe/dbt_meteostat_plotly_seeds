@@ -18,16 +18,45 @@ from backend.app.services.customer_service import (
     retrieve_spending_concentration,
     retrieve_customer_spending,
 )
+from backend.app.core.config import settings
+import logging
+from backend.app.core.logging_config import configure_logging
+from fastapi import Request
+from fastapi.responses import JSONResponse
 
+configure_logging()
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="H&M Customer Spending Intelligence API",
+    title=settings.APP_NAME,
     description=(
         "Read-only API providing customer spending summaries, "
         "spending concentration and customer-level spending records."
     ),
-    version="1.0.0",
+    version=settings.APP_VERSION,
+    debug=settings.DEBUG,
 )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(
+    request: Request,
+    exc: Exception,
+):
+    """Handle unexpected application errors."""
+
+    logger.exception(
+        "Unhandled API error on %s %s",
+        request.method,
+        request.url.path,
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected internal server error occurred."
+        },
+    )
 
 
 DatabaseSession = Annotated[Session, Depends(get_db)]
@@ -49,16 +78,20 @@ def health_check(db: DatabaseSession):
     try:
         db.execute(text("SELECT 1"))
 
+        logger.debug("Database health check successful")
+
         return {
             "status": "healthy",
             "database": "connected",
         }
 
-    except Exception as exc:
+    except Exception:
+        logger.exception("Database health check failed")
+
         raise HTTPException(
             status_code=503,
             detail="Database connection unavailable.",
-        ) from exc
+        )
 
 
 @app.get(
