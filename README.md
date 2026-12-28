@@ -403,32 +403,19 @@ SQLAlchemy repository layer
 PostgreSQL
 ```
 
-Illustrative endpoint scope:
+Implemented API endpoints:
 
----
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | Return API name, running status, and documentation path |
+| `GET /health` | Check API and database connectivity |
+| `GET /api/v1/customers/spending-summary` | Return spending statistics grouped by membership status |
+| `GET /api/v1/customers/spending-concentration` | Return top-customer spending concentration |
+| `GET /api/v1/customers/spending` | Return paginated customer spending records, with an optional membership-status filter |
 
-  Endpoint                                  Purpose
-
----
-
-  `GET /health`                             Check API availability
-
-  `GET /customers/summary`                  Return customer spending summary
-
-  `GET /customers/spending-distribution`    Return distribution statistics and
-                                            chart-ready data
-
-  `GET /customers/spending-concentration`   Return top-customer spending shares
-
-  `GET /customers/group-comparison`         Return validated customer-group
-                                            comparison results
-
-`GET /customers/segments`                 Return the optional RFM-style
-                                            customer view
----------------------------------------------------------
-
-These are planned endpoint responsibilities; they should only be marked
-implemented after they exist and pass tests.
+The API uses Pydantic response models and a shared service/repository
+structure. The endpoints have been manually exercised; an automated
+pytest suite has not yet been implemented or run.
 
 ---
 
@@ -484,35 +471,46 @@ The roadmap is ordered to keep the demo small and demonstrable.
 
 ## Current Project Status
 
-The following status reflects the work established so far; planned
-components are not presented as completed.
+The status below distinguishes implemented project components from
+work that remains planned. Manual checks are not described as automated
+tests.
 
-### Established
+### Implemented
 
-- Reproducible 5% customer sampling approach and sample counts
-  documented.
-- PostgreSQL staging tables established.
-- Three initial dbt staging models reviewed.
-- Customer monetary-value exploratory analysis developed.
-- Confidence-interval analysis for customer spending developed,
-  including t-based and bootstrap approaches.
+- Reproducible 5% customer sample documented, with sample counts and
+  data-coverage details.
+- PostgreSQL source/staging tables established.
+- dbt staging models for customers, articles, and transactions.
+- Customer-level preparation model and spending summary and
+  concentration marts.
+- Customer monetary-value exploratory analysis.
+- Customer spending confidence-interval analysis, including t-based
+  and bootstrap approaches.
+- FastAPI application with central configuration and logging.
+- SQLAlchemy database connection, customer repository, and service
+  layer.
+- Pydantic response schemas for spending summary, concentration, and
+  paginated customer spending records.
+- API routes for health, spending summary, spending concentration, and
+  customer spending records.
 
-### Prepared but requiring validation
+### Prepared but requiring further validation
 
-- Customer-group hypothesis-testing workflow prepared. It must be
-  checked against the actual database schema, available group
-  categories, and the meaning of the membership-status field before
-  results are reported.
+- Customer-group hypothesis-testing workflow. Confirm the meaning and
+  suitability of the available membership-status categories before
+  drawing conclusions.
+- Database precision and consistency across customer-level spending
+  calculations and analytical marts.
+- API behaviour beyond the manual endpoint checks already performed.
 
-### Planned
+### Deferred or planned
 
-- Focused customer-level analytical model and spending-concentration
-  function.
-- Final validation of the group comparison.
-- FastAPI backend and shared service/repository structure.
-- pytest suite.
-- Ollama model benchmarking, smolagents agent, and MCP tools.
-- Streamlit integration, Docker packaging, and GitHub Actions.
+- Automated pytest coverage. The test suite has not been implemented
+  or run.
+- Ollama setup and local model benchmarking.
+- smolagents `ToolCallingAgent` and MCP server/tools.
+- Streamlit interface and Plotly presentation.
+- Docker/Docker Compose and GitHub Actions.
 
 ---
 
