@@ -529,6 +529,3 @@ be delivered end to end:
   visualisations.
 - Run locally without paid inference services.
 
-The emphasis is on correctness, traceability, controlled tool use, and a
-clear demonstration of practical data and backend engineering
-skills---not on the number of analyses or technologies included.
